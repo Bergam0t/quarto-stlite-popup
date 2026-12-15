@@ -1,0 +1,80 @@
+---
+title: "stlite-popup test deck"
+format: revealjs
+filters:
+  - stlite-popup
+stlite-popup:
+  requirements: [simpy==4.1.2]
+  files:
+    - path: example-data/helpers.py
+      as: helpers.py
+---
+
+## A "Try it" button
+
+Add the `.stlite-try` class to a code block holding a whole Streamlit app:
+
+````markdown
+```{.python .stlite-try}
+import streamlit as st
+st.title("Hello")
+```
+````
+
+```{.python .stlite-try}
+import streamlit as st
+
+st.title("Hello from Streamlit")
+name = st.text_input("Your name", "Sam")
+st.write(f"Nice to meet you, {name}!")
+```
+
+The first app takes 20 seconds or so to start. The rest share it, and open at
+once.
+
+## Columns
+
+```{.python}
+left, right = st.columns(2)
+```
+
+Open the app, press **Edit code**, change `2` to `3` and press **Run app**.
+
+```{.python .stlite-try}
+import streamlit as st
+
+left, right = st.columns(2)
+
+with left:
+    st.slider("Arrivals per hour", 1, 20, 5, key="arrivals")
+
+with right:
+    st.number_input("Number of nurses", 1, 10, 2, key="nurses")
+
+st.write(f"{st.session_state.arrivals} arrivals an hour, {st.session_state.nurses} nurses")
+```
+
+## Show the code on the slide
+
+`show-code="true"` puts the code above the button.
+
+```{.python .stlite-try show-code="true" label="Run this app"}
+import streamlit as st
+
+with st.expander("Details"):
+    st.write("Hidden until you open it")
+```
+
+## Packages and your own modules
+
+`requirements` installs packages, and `files` puts your modules beside the app.
+
+```{.python .stlite-try}
+import simpy
+import streamlit as st
+
+from helpers import queue_length
+
+st.metric("simpy", simpy.__version__)
+st.metric("Queue after an hour", queue_length(60))
+```

@@ -1,0 +1,127 @@
+"""The window, without waiting for the app inside it."""
+
+import pytest
+from playwright.sync_api import expect
+
+BODY = """
+## One
+
+```{.python .stlite-try}
+import streamlit as st
+st.write("one")
+```
+
+## Two
+
+```{.python .stlite-try title="Second app"}
+import streamlit as st
+st.write("two")
+```
+
+## Three
+
+Text.
+"""
+
+
+@pytest.fixture(scope="module")
+def address(site):
+    path, _ = site.render("window", BODY)
+    return site.address(path)
+
+
+def slide_number(deck):
+    return deck.page.evaluate("window.Reveal.getIndices().h")
+
+
+def test_button_opens_and_esc_closes(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    expect(deck.title).to_have_text("Try it: One")
+    expect(deck.loading).to_be_visible()
+    deck.close()
+
+
+def test_title_option(deck, address):
+    deck.open(address)
+    deck.try_it(2)
+    expect(deck.title).to_have_text("Second app")
+
+
+def test_cross_and_backdrop_close(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    deck.button("✕").click()
+    expect(deck.window).to_be_hidden()
+    deck.try_it(1)
+    deck.window.click(position={"x": 5, "y": 5})
+    expect(deck.window).to_be_hidden()
+
+
+def test_keys_do_not_move_the_slides(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    deck.edit()
+    expect(deck.editor).to_be_focused()
+    for key in ["n", "Space", "ArrowRight", "ArrowDown", "PageDown"]:
+        deck.page.keyboard.press(key)
+    assert slide_number(deck) == 1
+    deck.close()
+    deck.page.keyboard.press("ArrowRight")
+    assert slide_number(deck) == 2
+
+
+def test_code_is_hidden_until_asked_for(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    expect(deck.drawer).to_be_hidden()
+    deck.button("Edit code").click()
+    expect(deck.drawer).to_be_visible()
+    expect(deck.editor).to_contain_text('st.write("one")')
+    expect(deck.button("Hide code")).to_have_attribute("aria-pressed", "true")
+    deck.button("Hide code").click()
+    expect(deck.drawer).to_be_hidden()
+
+
+def test_each_button_has_its_own_code(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    deck.edit()
+    deck.editor.fill("changed = True")
+    deck.close()
+    deck.try_it(2)
+    expect(deck.editor).to_contain_text('st.write("two")')
+    deck.close()
+    deck.try_it(1)
+    expect(deck.editor).to_have_text("changed = True")
+
+
+def test_narrow_app_hint(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    deck.edit()
+    # 1280px wide: the app gets about 740px beside the code
+    expect(deck.narrow).to_be_hidden()
+    for _ in range(5):
+        deck.button("+").click()
+    expect(deck.page.locator(".sp-zoom")).to_have_text("150%")
+    expect(deck.narrow).to_be_visible()
+    deck.button("Hide code").click()
+    expect(deck.narrow).to_be_hidden()
+
+
+def test_zoom_is_remembered(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    deck.button("−").click()
+    expect(deck.page.locator(".sp-zoom")).to_have_text("90%")
+    deck.page.reload()
+    deck.page.wait_for_function("window.Reveal && window.Reveal.isReady()")
+    deck.try_it(1)
+    expect(deck.page.locator(".sp-zoom")).to_have_text("90%")
+
+
+def test_print_view_has_no_window(deck, address):
+    deck.open(address + "?print-pdf")
+    deck.page.locator(".stlite-popup-try").first.click()
+    expect(deck.page.locator(".stlite-popup")).to_have_count(0)

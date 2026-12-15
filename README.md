@@ -1,0 +1,241 @@
+# stlite-popup
+
+A Quarto extension for revealjs presentations: a **Try it** button on a slide
+opens a Streamlit app in a window over the slides. You can show the app's code,
+change it and run it again, then dismiss the window and carry on presenting.
+Streamlit runs in the browser with [stlite](https://github.com/whitphx/stlite),
+so there is no server to set up.
+
+It is a sister to [pyodide-popup](https://github.com/Bergam0t/quarto-pyodide-popup),
+which does the same for plain Python.
+
+## Install
+
+### 1. Add the extension to your project
+
+Either run this in your project's folder:
+
+```bash
+quarto add Bergam0t/quarto-stlite-popup
+```
+
+or copy `_extensions/stlite-popup` into your project's `_extensions` folder.
+
+### 2. Add the filter to your deck
+
+```yaml
+filters:
+  - stlite-popup
+```
+
+## Using it
+
+Add the `.stlite-try` class to a Python code block holding a whole app, as
+`streamlit run` would see it:
+
+````markdown
+```{.python .stlite-try}
+import streamlit as st
+
+left, right = st.columns(2)
+with left:
+    st.slider("Arrivals per hour", 1, 20, 5)
+with right:
+    st.number_input("Number of nurses", 1, 10, 2)
+```
+````
+
+The slide shows only the button. This lets you keep a short, highlighted extract
+on the slide and put the full app behind the button. Quarto's include shortcode
+helps here:
+
+````markdown
+```{.python .stlite-try}
+{{< include code/full_app.py >}}
+```
+````
+
+Add `show-code="true"` to show the block's code on the slide too, above its
+button.
+
+### In the window
+
+The window opens with the app at full width.
+
+| Do this | To |
+|---|---|
+| **Edit code** | show the code beside the app, to change it |
+| **▶ Run app**, Ctrl+Enter or Shift+Enter | run the changed code. Widgets keep their values, as when you save a file in Streamlit |
+| **Restart app** | run the app again from the start, with every widget back to its default |
+| **Reset to original** | put back the slide's code |
+| **−** / **+** | zoom the app, for a projector |
+| **A−** / **A+** | change the size of the code |
+| Esc, ✕, or click outside | close |
+
+Each button remembers your changes to its code until you reset it or reload the
+deck.
+
+Errors show in the app, as in Streamlit. Code with a syntax error isn't run: the
+app shows the error instead, so you can fix it and run it again. Streamlit itself
+would show it in a dialog that takes the keyboard away from the code.
+
+An app stuck in a loop that never ends is noticed when you next run code. The
+status then says **Not responding**, and **Restart app** starts Python again.
+Code that imports a module no earlier code imported is given longer, because
+stlite may first be downloading its package.
+
+### One app for every button
+
+The first button you press starts stlite, which downloads Python, Streamlit and
+your packages. This takes 20 seconds or so. Every button after that runs in the
+same app, swapping in its own code, so it opens in well under a second. Open one
+before you present, or use `preload: idle`, which starts the deck's first app
+in the background so its packages are downloaded before anyone presses a button.
+
+Closing the window leaves the app running, so reopening the same button finds it
+as you left it. Opening another button's app clears the widgets' values.
+
+### Streamlit columns and narrow windows
+
+Streamlit puts columns one under another when the app is narrower than 640
+pixels. With the code shown, the app gets about 60% of the window, which may be
+narrower than that on a small screen or when zoomed in. The window says so, and
+hiding the code gives the app the full width again.
+
+### Your own modules and data files
+
+List them under `files`, relative to the deck. Each is put beside the app under
+its own name, so `code/model.py` can be imported with `import model`:
+
+```yaml
+stlite-popup:
+  files:
+    - code/model.py
+    - path: data/arrivals.csv
+      as: data/arrivals.csv
+```
+
+Give `path` and `as` to put a file somewhere else. The files are written into
+the deck's HTML when it renders, so render again after changing one, don't list
+anything private, and keep them small (there is a warning above 5 MB).
+
+### Packages
+
+List packages from PyPI under `requirements`. They are installed when stlite
+starts:
+
+```yaml
+stlite-popup:
+  requirements: [simpy==4.1.2, sim-tools==1.3.0]
+```
+
+Packages that ship with Pyodide (numpy, pandas, plotly and so on) are loaded when
+the app imports them. Anything else must be pure Python or built for Pyodide.
+
+## Options
+
+### Button options
+
+| Add to the code block | Default | What it does |
+|---|---|---|
+| `.stlite-try` | | adds the button (needed for those below) |
+| `show-code="true"` | `"false"` | shows the code on the slide, above the button |
+| `label="Run this"` | `"Try it"` | changes the button's text |
+| `title="My app"` | "Try it: " and the slide's heading | the window's title |
+
+### Deck options
+
+```yaml
+stlite-popup:
+  requirements: [simpy]
+  files: [code/model.py]
+  app-zoom: 1.25
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `stlite-version` | `"1.12.2"` | the release of `@stlite/browser` to load, which sets the Streamlit version (1.12.2 has Streamlit 1.65) |
+| `requirements` | `[]` | packages to install when stlite starts |
+| `files` | `[]` | modules and data files for the app, put beside it |
+| `preload` | `false` | `idle` starts stlite in the background, with the first button's app, once the deck is ready |
+| `app-zoom` | `1` | the app's zoom, from 0.5 to 3, until you press − or + |
+| `font-size` | `18` | the code's size in pixels, until you press A− or A+ |
+
+### Styling
+
+The button and the window are styled like pyodide-popup's, with variables named
+`--sp-*` instead of `--pp-*`. For example, in a stylesheet given to the deck with
+`css: custom.css`:
+
+```css
+.stlite-popup {
+  --sp-surface: #E8DEC4;
+  --sp-drawer-width: 45%;  /* the code's share of the width */
+}
+
+.reveal button.stlite-popup-try {
+  color: #ff4b4b;
+}
+```
+
+The full list is at the top of `_extensions/stlite-popup/stlite-popup.css`.
+
+## Good to know
+
+- It needs an internet connection: stlite and Pyodide come from jsDelivr. The
+  editor comes with the extension.
+- The app runs in an iframe, so Streamlit's styles don't reach your slides.
+- Each running stlite app uses a few hundred MB of memory. This extension never
+  runs more than one.
+- Nothing starts in the print view or the speaker view's previews.
+- To rerun the app, the extension calls private parts of Streamlit (the same
+  steps as `runOnSave`). If a future Streamlit changes them, the app restarts
+  instead, which is slower but still works.
+
+## Test deck
+
+`quarto preview example-revealjs.qmd`
+
+## Developing
+
+The tests render small decks and drive them in a browser. They need Quarto and an
+internet connection:
+
+```bash
+pip install -r tests/requirements.txt
+playwright install chromium
+pytest tests
+```
+
+The tests in `tests/test_app.py` start real apps, so they take a minute or so.
+
+The editor, `codemirror.js`, is built from exact versions in `tools/`. Node is
+needed only to change them:
+
+```bash
+cd tools
+npm ci
+npm run build
+```
+
+## Acknowledgements
+
+- [stlite](https://github.com/whitphx/stlite) (Apache-2.0), which runs Streamlit in the browser.
+- [Pyodide](https://pyodide.org) (MPL-2.0), which runs Python in the browser.
+- [CodeMirror](https://codemirror.net) (MIT), the code editor.
+
+CodeMirror is bundled with this extension, and the licences of its packages are
+in `codemirror.LICENSE.txt`. stlite and Pyodide are loaded from jsDelivr when
+the deck runs.
+
+## Generative AI use disclosure and policy
+
+This extension has been written by Claude (Opus 5.5).
+
+Unlike my core repositories, where all AI-generated code is reviewed, this is just a small helper for slide generation. I have not reviewed all AI-generated code in this instance, but have tested the resulting extension in my own projects.
+
+We are happy to accept AI-supported contributions to this extension, but reserve the right to reject pull requests which are not felt to add value to the project.
+
+### A note about AI usage from Sammi
+
+I've been coding for over ten years, love the act of coding, and have significant concerns about the ethics and environmental impact of AI. However, I can't deny its utility as a solo maintainer when it comes to making all the features I want to include in my projects a reality. I hope you find these projects useful enough to help offset some of the downsides of AI, and will use them to help do some good in the world, or at least use them to claw back some of your time so you can spend more of it enjoying being human. For my part, I will continue to use AI critically and carefully, and I will try to make environmentally-conscious choices in my personal life to help balance the scales.
