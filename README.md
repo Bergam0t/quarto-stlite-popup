@@ -84,6 +84,16 @@ status then says **Not responding**, and **Restart app** starts Python again.
 Code that imports a module no earlier code imported is given longer, because
 stlite may first be downloading its package.
 
+### The scratchpad
+
+Press **T**, or choose **Streamlit scratchpad** in the Tools menu, to open an
+app of your own: for trying something out that no slide has a button for. It
+opens with its code showing, starting from a small example. Your code is kept in
+the browser, so it is still there when you reload the deck. **Start again** puts
+back the example.
+
+The scratchpad shares the one app with the buttons, like another button would.
+
 ### One app for every button
 
 The first button you press starts stlite, which downloads Python, Streamlit and
@@ -158,6 +168,8 @@ stlite-popup:
 | `requirements` | `[]` | packages to install when stlite starts |
 | `files` | `[]` | modules and data files for the app, put beside it |
 | `preload` | `false` | `idle` starts stlite in the background, with the first button's app, once the deck is ready |
+| `key` | `t` | letter or digit that opens the scratchpad |
+| `menu` | `true` | adds **Streamlit scratchpad** to the Tools menu |
 | `app-zoom` | `1` | the app's zoom, from 0.5 to 3, until you press − or + |
 | `font-size` | `18` | the code's size in pixels, until you press A− or A+ |
 
@@ -178,7 +190,8 @@ The button and the window are styled like pyodide-popup's, with variables named
 }
 ```
 
-The full list is at the top of `_extensions/stlite-popup/stlite-popup.css`.
+The full list is at the top of `_extensions/stlite-popup/stlite-popup.css`. The
+window has the class `is-scratchpad` while it shows the scratchpad.
 
 ## Good to know
 

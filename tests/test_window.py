@@ -125,3 +125,52 @@ def test_print_view_has_no_window(deck, address):
     deck.open(address + "?print-pdf")
     deck.page.locator(".stlite-popup-try").first.click()
     expect(deck.page.locator(".stlite-popup")).to_have_count(0)
+
+
+def test_key_opens_the_scratchpad(deck, address):
+    deck.open(address)
+    deck.page.evaluate("window.localStorage.clear()")
+    deck.page.keyboard.press("t")
+    expect(deck.window).to_be_visible()
+    expect(deck.title).to_have_text("Streamlit scratchpad")
+    # Opens with the code showing, as it is for writing code
+    expect(deck.drawer).to_be_visible()
+    expect(deck.editor).to_contain_text('st.title("Scratchpad")')
+    expect(deck.button("Start again")).to_be_visible()
+    deck.close()
+    deck.try_it(1)
+    expect(deck.title).to_have_text("Try it: One")
+    expect(deck.button("Reset to original")).to_be_visible()
+    expect(deck.editor).to_contain_text('st.write("one")')
+
+
+def test_tools_menu_opens_the_scratchpad(deck, address):
+    deck.open(address)
+    deck.page.locator(".slide-menu-button a").click()
+    deck.page.locator(".slide-menu-toolbar").get_by_text("Tools").click()
+    item = deck.page.locator(".stlite-popup-item a")
+    expect(item).to_have_text("t Streamlit scratchpad")
+    item.click()
+    expect(deck.window).to_be_visible()
+    expect(deck.title).to_have_text("Streamlit scratchpad")
+    deck.close()
+    # The keyboard is the deck's again
+    deck.page.keyboard.press("ArrowRight")
+    assert slide_number(deck) == 1
+
+
+def test_scratchpad_code_is_kept(deck, address):
+    deck.open(address)
+    deck.page.evaluate("window.localStorage.clear()")
+    deck.page.keyboard.press("t")
+    deck.editor.fill("import streamlit as st\nst.write('kept')\n")
+    deck.close()
+    deck.open(address)
+    deck.page.keyboard.press("t")
+    expect(deck.editor).to_contain_text("st.write('kept')")
+    deck.button("Start again").click()
+    expect(deck.editor).to_contain_text('st.title("Scratchpad")')
+    deck.close()
+    deck.open(address)
+    deck.page.keyboard.press("t")
+    expect(deck.editor).to_contain_text('st.title("Scratchpad")')

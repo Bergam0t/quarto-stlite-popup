@@ -86,7 +86,7 @@ def config(deck, address):
 def test_defaults(deck, site):
     path, _ = site.render("defaults", BODY)
     found = config(deck, site.address(path))
-    assert found == {"stliteVersion": "1.12.2", "preload": False, "fontSize": 18, "appZoom": 1}
+    assert found == {"stliteVersion": "1.12.2", "preload": False, "key": "t", "menu": True, "fontSize": 18, "appZoom": 1}
 
 
 def test_options(deck, site):
@@ -94,6 +94,8 @@ def test_options(deck, site):
 stlite-version: "1.11.0"
 requirements: [simpy==4.1.2, pandas]
 preload: idle
+key: Q
+menu: false
 font-size: 22px
 app-zoom: 1.25
 """
@@ -102,6 +104,8 @@ app-zoom: 1.25
     assert found["stliteVersion"] == "1.11.0"
     assert found["requirements"] == ["simpy==4.1.2", "pandas"]
     assert found["preload"] is True
+    assert found["key"] == "q"
+    assert found["menu"] is False
     assert found["fontSize"] == 22
     assert found["appZoom"] == 1.25
 
@@ -109,15 +113,18 @@ app-zoom: 1.25
 def test_bad_options_warn_and_keep_defaults(deck, site):
     options = """
 stlite-version: "1.0; drop"
+key: ctrl+t
 font-size: big
 app-zoom: 10
 """
     path, output = site.render("bad-options", BODY, options=options)
     found = config(deck, site.address(path))
     assert found["stliteVersion"] == "1.12.2"
+    assert found["key"] == "t"
     assert found["fontSize"] == 18
     assert found["appZoom"] == 1
     assert "stlite-version looks wrong" in output
+    assert "key must be a single letter or digit" in output
     assert "font-size must be a number" in output
     assert "app-zoom must be a number" in output
 
