@@ -263,7 +263,24 @@ npm run build
 
 ## Acknowledgements
 
-- [stlite](https://github.com/whitphx/stlite) (Apache-2.0), which runs Streamlit in the browser.
+- [stlite](https://github.com/whitphx/stlite) (Apache-2.0), by Yuichiro
+  Tachibana (Tsuchiya), which runs Streamlit in the browser. This extension uses stlite
+  directly: it loads the `@stlite/browser` package from jsDelivr and starts the
+  app with its `mount()` API. Rerunning edited code in place calls `writeFile()`
+  and `runPython()` on the app that `mount()` returns.
+- [quarto-stlite](https://github.com/whitphx/quarto-stlite), also by Yuichiro
+  Tachibana, which embeds stlite apps in Quarto documents. This extension
+  doesn't use its code, and works differently. quarto-stlite turns each
+  `{stlite-python}` block into an iframe of its own, pointing at
+  [share.stlite.net](https://share.stlite.net) with the app's code in the URL, so
+  each app runs on the page in its own copy of Pyodide. stlite-popup runs one
+  copy of stlite, inside an iframe it builds itself, and shares it between every
+  button. It shows the app only when asked, lets you edit the code beside the
+  app, and runs the edited code without starting again. The two work side by
+  side in one deck.
+- [pyodide-popup](https://github.com/Bergam0t/quarto-pyodide-popup), the sister
+  extension for plain Python. stlite-popup's buttons, window, editor, keyboard
+  handling and tests are adapted from it.
 - [Pyodide](https://pyodide.org) (MPL-2.0), which runs Python in the browser.
 - [CodeMirror](https://codemirror.net) (MIT), the code editor.
 
