@@ -165,3 +165,25 @@ if st.checkbox("Loop forever"):
     while True:
         pass
 ```
+
+## Installing
+
+Add the extension to your project:
+
+```bash
+quarto add Bergam0t/quarto-stlite-popup
+```
+
+Then add the filter to your deck's YAML:
+
+```yaml
+filters:
+  - stlite-popup
+```
+
+To install packages from PyPI when stlite starts, list them under `requirements`:
+
+```yaml
+stlite-popup:
+  requirements: [simpy]
+```
