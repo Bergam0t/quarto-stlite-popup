@@ -65,6 +65,7 @@ The window opens with the app at full width.
 | Do this | To |
 |---|---|
 | **Edit code** | show the code beside the app, to change it |
+| Drag the line between the code and the app | give either more room. Double-click it to go back. With it selected, the arrow keys move it too |
 | **▶ Run app**, Ctrl+Enter or Shift+Enter | run the changed code. Widgets keep their values, as when you save a file in Streamlit |
 | **Restart app** | run the app again from the start, with every widget back to its default |
 | **Reset to original** | put back the slide's code |
@@ -73,7 +74,8 @@ The window opens with the app at full width.
 | Esc, ✕, or click outside | close |
 
 Each button remembers your changes to its code until you reset it or reload the
-deck.
+deck. The zoom, the size of the code and where you put the line between the code
+and the app are kept in the browser, so they are the same next time.
 
 Errors show in the app, as in Streamlit. Code with a syntax error isn't run: the
 app shows the error instead, so you can fix it and run it again. Streamlit itself
@@ -134,9 +136,10 @@ as you left it. Opening another button's app clears the widgets' values.
 ### Streamlit columns and narrow windows
 
 Streamlit puts columns one under another when the app is narrower than 640
-pixels. With the code shown, the app gets about 60% of the window, which may be
-narrower than that on a small screen or when zoomed in. The window says so, and
-hiding the code gives the app the full width again.
+pixels. With the code shown, the app starts with about 60% of the window, which
+may be narrower than that on a small screen or when zoomed in. The window says
+so. Drag the line between the code and the app to give the app more room, or hide
+the code to give it the full width again.
 
 ### Your own modules and data files
 
@@ -209,7 +212,7 @@ The button and the window are styled like pyodide-popup's, with variables named
 ```css
 .stlite-popup {
   --sp-surface: #E8DEC4;
-  --sp-drawer-width: 45%;  /* the code's share of the width */
+  --sp-drawer-width: 45%;  /* the code's starting share of the width */
 }
 
 .reveal button.stlite-popup-try {

@@ -102,6 +102,7 @@ class Deck:
         self.status = page.locator(".sp-status")
         self.editor = page.locator(".sp-editor .cm-content")
         self.drawer = page.locator(".sp-drawer")
+        self.divider = page.locator(".sp-divider")
         self.narrow = page.locator(".sp-narrow")
         self.loading = page.locator(".sp-loading")
         self.app = page.frame_locator(".sp-frame")

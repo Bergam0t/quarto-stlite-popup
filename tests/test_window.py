@@ -89,12 +89,15 @@ def test_code_is_hidden_until_asked_for(deck, address):
     deck.open(address)
     deck.try_it(1)
     expect(deck.drawer).to_be_hidden()
+    expect(deck.divider).to_be_hidden()
     deck.button("Edit code").click()
     expect(deck.drawer).to_be_visible()
+    expect(deck.divider).to_be_visible()
     expect(deck.editor).to_contain_text('st.write("one")')
     expect(deck.button("Hide code")).to_have_attribute("aria-pressed", "true")
     deck.button("Hide code").click()
     expect(deck.drawer).to_be_hidden()
+    expect(deck.divider).to_be_hidden()
 
 
 def test_open_code_option(deck, address):
@@ -140,6 +143,56 @@ def test_narrow_app_hint(deck, address):
     expect(deck.narrow).to_be_visible()
     deck.button("Hide code").click()
     expect(deck.narrow).to_be_hidden()
+
+
+def drawer_width(deck):
+    return deck.drawer.bounding_box()["width"]
+
+
+def test_dragging_the_divider(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    deck.edit()
+    before = drawer_width(deck)
+    expect(deck.narrow).to_be_hidden()
+
+    # Across the app's iframe, which mustn't take the pointer mid-drag
+    box = deck.divider.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    deck.page.mouse.move(x, y)
+    deck.page.mouse.down()
+    deck.page.mouse.move(x + 100, y, steps=5)
+    deck.page.mouse.move(x + 200, y, steps=5)
+    deck.page.mouse.up()
+    assert abs(drawer_width(deck) - (before + 200)) < 3
+    # The app is now under 640px wide
+    expect(deck.narrow).to_be_visible()
+
+    deck.page.reload()
+    deck.page.wait_for_function("window.Reveal && window.Reveal.isReady()")
+    deck.try_it(1)
+    deck.edit()
+    assert abs(drawer_width(deck) - (before + 200)) < 3
+
+    deck.divider.dblclick()
+    assert abs(drawer_width(deck) - before) < 3
+    expect(deck.narrow).to_be_hidden()
+
+
+def test_divider_keys(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    deck.edit()
+    before = drawer_width(deck)
+    expect(deck.divider).to_have_attribute("aria-valuenow", "40")
+    deck.divider.focus()
+    deck.page.keyboard.press("Shift+ArrowLeft")
+    expect(deck.divider).to_have_attribute("aria-valuenow", "30")
+    assert drawer_width(deck) < before
+    deck.page.keyboard.press("Home")
+    expect(deck.divider).to_have_attribute("aria-valuenow", "15")
+    # The keys don't reach the slides
+    assert slide_number(deck) == 1
 
 
 def test_zoom_is_remembered(deck, address):
