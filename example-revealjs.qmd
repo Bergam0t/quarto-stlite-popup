@@ -1,6 +1,6 @@
 ---
 title: "stlite-popup test deck"
-format: revealjs
+format: sammi-brand-revealjs
 filters:
   - stlite-popup
 stlite-popup:

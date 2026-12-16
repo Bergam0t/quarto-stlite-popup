@@ -237,7 +237,12 @@ ready and failed are `--sp-warmup-ready` and `--sp-warmup-failed`, which you can
 
 ## Test deck
 
+[Try it in your browser](https://sammirosser.com/quarto-stlite-popup/), or preview it locally:
+
 `quarto preview example-revealjs.qmd`
+
+The deck uses my house style, which isn't committed here. Install it first with
+`quarto add bergam0t/quarto-sammi-brand`.
 
 ## Developing
 
