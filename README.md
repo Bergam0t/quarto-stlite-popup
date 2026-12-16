@@ -94,6 +94,32 @@ back the example.
 
 The scratchpad shares the one app with the buttons, like another button would.
 
+### Warming up before you present
+
+Starting Python takes a while, so you may want it running before your audience
+arrives. Put a warm-up button on a slide you show early, such as a welcome
+slide:
+
+```markdown
+[Warm up Streamlit]{.stlite-warmup}
+```
+
+or as a block of its own:
+
+```markdown
+::: {.stlite-warmup}
+:::
+```
+
+Pressing it starts Python in the background, without opening the window. The
+button shows how that is going (**Starting Streamlit…**, then **Streamlit
+ready**), and once it's ready, pressing it again opens the scratchpad. It starts
+with the deck's first app, as `preload: idle` does, so that the packages it
+imports are downloaded too.
+
+Give the button other text by changing what's inside the brackets. Outside
+revealjs it is left out.
+
 ### One app for every button
 
 The first button you press starts stlite, which downloads Python, Streamlit and
@@ -192,6 +218,10 @@ The button and the window are styled like pyodide-popup's, with variables named
 
 The full list is at the top of `_extensions/stlite-popup/stlite-popup.css`. The
 window has the class `is-scratchpad` while it shows the scratchpad.
+
+A warm-up button has the class `stlite-popup-warmup`, and a `data-state` of
+`none`, `starting`, `loading`, `ready`, `busy` or `failed`. Its colours when
+ready and failed are `--sp-warmup-ready` and `--sp-warmup-failed`, which you can set on `.reveal`.
 
 ## Good to know
 

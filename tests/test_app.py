@@ -188,3 +188,22 @@ def test_scratchpad_runs_its_app(deck, address):
     deck.close()
     deck.page.keyboard.press("t")
     deck.shows("from the scratchpad", timeout=20_000)
+
+
+def test_warmup_starts_the_app_then_opens_the_scratchpad(deck, site):
+    body = "## Start\n\n[Warm up Streamlit]{.stlite-warmup}\n\n" + BODY
+    path, _ = site.render("warmup-app", body, options=OPTIONS, files=FILES)
+    deck.open(site.address(path))
+    deck.page.evaluate("window.localStorage.clear(); window.Reveal.slide(1)")
+    warmup = deck.page.locator("button.stlite-popup-warmup")
+    warmup.click()
+    expect(warmup).to_have_text("Starting Streamlit…")
+    expect(deck.window).to_be_hidden()
+    expect(warmup).to_have_text("Streamlit ready: open scratchpad", timeout=APP_TIMEOUT)
+    # Started with the first button's app, so its packages are loaded
+    expect(deck.app.get_by_text("Hello from one, n is 3")).to_have_count(1)
+    warmup.click()
+    expect(deck.title).to_have_text("Streamlit scratchpad")
+    deck.shows("Hello, world!", timeout=20_000)
+    deck.close()
+    expect(warmup).to_have_text("Streamlit ready: open scratchpad")

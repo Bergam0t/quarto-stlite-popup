@@ -180,3 +180,38 @@ files:
     assert "app.py is the app itself" in output
     assert "`as` must be a path inside the app's folder" in output
     assert "two files would both be model.py" in output
+
+
+WARMUP_BODY = """
+## Inline
+
+Before the class [Warm up Streamlit]{.stlite-warmup} starts.
+
+## Block
+
+::: {.stlite-warmup}
+:::
+
+## Labelled
+
+::: {.stlite-warmup}
+Get Python going
+:::
+"""
+
+
+def test_warmup_buttons(deck, site):
+    path, _ = site.render("warmup", WARMUP_BODY)
+    deck.open(site.address(path))
+    buttons = deck.page.locator("button.stlite-popup-warmup")
+    expect(buttons).to_have_text(["Warm up Streamlit", "Warm up Streamlit", "Get Python going"])
+    # Nothing starts until one is pressed
+    expect(deck.page.locator(".sp-frame")).to_have_count(0)
+
+
+def test_warmup_left_out_of_other_formats(site):
+    path, _ = site.render("warmup-html", WARMUP_BODY, to="html")
+    html = path.read_text(encoding="utf-8")
+    assert "Before the class" in html
+    assert "Warm up Streamlit" not in html
+    assert "Get Python going" not in html
