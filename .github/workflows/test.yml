@@ -1,0 +1,49 @@
+name: Test
+
+# Also weekly, as stlite and Python are downloaded from a CDN when a deck runs:
+# better to hear of a breakage from this than during a talk.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - run: pip install -r tests/requirements.txt
+
+      - run: playwright install --with-deps chromium
+
+      - run: pytest tests
+
+  # The oldest Quarto that _extension.yml allows
+  oldest-quarto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: "1.4.557"
+
+      # The example uses the sammi-brand house style, which isn't part of this
+      # extension: test a copy with plain revealjs, so this job only checks
+      # stlite-popup against old Quarto
+      - run: sed 's/^format: sammi-brand-revealjs$/format: revealjs/' example-revealjs.qmd > example-plain.qmd
+      - run: quarto render example-plain.qmd
