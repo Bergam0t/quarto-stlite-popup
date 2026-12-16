@@ -10,6 +10,23 @@ stlite-popup:
       as: helpers.py
 ---
 
+## Before you start
+
+Starting Python takes 20 seconds or so. Press this before your audience
+arrives, and it starts in the background:
+
+::: {.stlite-warmup}
+Warm up Streamlit
+:::
+
+It says **Starting Streamlit…**, then **Streamlit ready: open scratchpad**.
+
+```markdown
+[Warm up Streamlit]{.stlite-warmup}
+```
+
+`preload: idle` in the deck's options does the same with no button.
+
 ## A "Try it" button
 
 Add the `.stlite-try` class to a code block holding a whole Streamlit app:
@@ -29,8 +46,8 @@ name = st.text_input("Your name", "Sam")
 st.write(f"Nice to meet you, {name}!")
 ```
 
-The first app takes 20 seconds or so to start. The rest share it, and open at
-once.
+The first app starts Python, unless you warmed it up. The rest share it, and
+open at once.
 
 ## Columns
 
@@ -54,6 +71,25 @@ with right:
 st.write(f"{st.session_state.arrivals} arrivals an hour, {st.session_state.nurses} nurses")
 ```
 
+## Run, restart and reset
+
+1. Move the slider, press **Edit code**, change `shifts of` to `nurses work`
+   and press **▶ Run app**. The slider keeps its value (but changing its
+   label would reset it, as in Streamlit).
+2. **Restart app** runs it from the start, with the slider back at 8.
+3. **Reset to original** puts back the slide's code.
+
+**−** / **+** zoom the app, and **A−** / **A+** change the size of the code.
+
+```{.python .stlite-try}
+import streamlit as st
+
+hours = st.slider("Hours", 1, 24, 8)
+ward = st.text_input("Ward", "Acute medical unit")
+
+st.write(f"{ward}: shifts of {hours} hours")
+```
+
 ## Show the code on the slide
 
 `show-code="true"` puts the code above the button.
@@ -68,8 +104,9 @@ with st.expander("Details"):
 ## Packages and your own modules
 
 `requirements` installs packages, and `files` puts your modules beside the app.
+`title=` gives the window a heading of its own.
 
-```{.python .stlite-try}
+```{.python .stlite-try title="Queue model with simpy"}
 import simpy
 import streamlit as st
 
@@ -77,4 +114,44 @@ from helpers import queue_length
 
 st.metric("simpy", simpy.__version__)
 st.metric("Queue after an hour", queue_length(60))
+```
+
+## Errors
+
+This app divides by zero. The error shows in the app, as in Streamlit.
+
+Fix it, then delete a closing bracket and run it again. Code with a syntax
+error isn't run: the app shows the error, and the keyboard stays in the code.
+
+```{.python .stlite-try}
+import streamlit as st
+
+total_wait = 340
+patients = 0
+
+st.metric("Average wait (minutes)", total_wait / patients)
+```
+
+## The scratchpad
+
+Press **T**, or choose **Streamlit scratchpad** from the Tools menu, for an app
+of your own: for trying something no slide has a button for.
+
+Your code is kept in the browser, so it is still there when you reload the
+deck. **Start again** puts back the example.
+
+## An app that never finishes
+
+Tick the box, then press **Edit code** and **▶ Run app**. After 10 seconds the
+status says **Not responding**. Press **Restart app** to start Python again,
+which takes 20 seconds or so.
+
+```{.python .stlite-try}
+import streamlit as st
+
+st.write("Ticking the box starts a loop that never ends.")
+
+if st.checkbox("Loop forever"):
+    while True:
+        pass
 ```
