@@ -45,5 +45,6 @@ jobs:
       # The example uses the sammi-brand house style, which isn't part of this
       # extension: test a copy with plain revealjs, so this job only checks
       # stlite-popup against old Quarto
-      - run: sed 's/^format: sammi-brand-revealjs$/format: revealjs/' example-revealjs.qmd > example-plain.qmd
+      - run: |
+          sed 's/^format: sammi-brand-revealjs$/format: revealjs/' example-revealjs.qmd > example-plain.qmd
       - run: quarto render example-plain.qmd
