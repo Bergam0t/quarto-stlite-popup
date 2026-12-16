@@ -3,6 +3,7 @@ title: "stlite-popup test deck"
 format: sammi-brand-revealjs
 filters:
   - stlite-popup
+  - show-code
 stlite-popup:
   requirements: [simpy==4.1.2]
   files:
@@ -10,7 +11,7 @@ stlite-popup:
       as: helpers.py
 ---
 
-## Before you start
+## Before you start {.show-code}
 
 Starting Python takes 20 seconds or so. Press this before your audience
 arrives, and it starts in the background:
@@ -27,7 +28,7 @@ It says **Starting Streamlit…**, then **Streamlit ready: open scratchpad**.
 
 `preload: idle` in the deck's options does the same with no button.
 
-## A "Try it" button
+## A "Try it" button {.show-code}
 
 Add the `.stlite-try` class to a code block holding a whole Streamlit app:
 
@@ -49,7 +50,7 @@ st.write(f"Nice to meet you, {name}!")
 The first app starts Python, unless you warmed it up. The rest share it, and
 open at once.
 
-## Columns
+## Columns {.show-code}
 
 ```{.python}
 left, right = st.columns(2)
@@ -71,7 +72,7 @@ with right:
 st.write(f"{st.session_state.arrivals} arrivals an hour, {st.session_state.nurses} nurses")
 ```
 
-## Run, restart and reset
+## Run, restart and reset {.show-code}
 
 1. Move the slider, press **Edit code**, change `shifts of` to `nurses work`
    and press **▶ Run app**. The slider keeps its value (but changing its
@@ -90,7 +91,7 @@ ward = st.text_input("Ward", "Acute medical unit")
 st.write(f"{ward}: shifts of {hours} hours")
 ```
 
-## Show the code on the slide
+## Show the code on the slide {.show-code}
 
 `show-code="true"` puts the code above the button.
 
@@ -101,9 +102,18 @@ with st.expander("Details"):
     st.write("Hidden until you open it")
 ```
 
-## Packages and your own modules
+## Packages and your own modules {.show-code}
 
-`requirements` installs packages, and `files` puts your modules beside the app.
+This deck's header installs simpy and puts `helpers.py` beside the app:
+
+```yaml
+stlite-popup:
+  requirements: [simpy==4.1.2]
+  files:
+    - path: example-data/helpers.py
+      as: helpers.py
+```
+
 `title=` gives the window a heading of its own.
 
 ```{.python .stlite-try title="Queue model with simpy"}
@@ -116,7 +126,7 @@ st.metric("simpy", simpy.__version__)
 st.metric("Queue after an hour", queue_length(60))
 ```
 
-## Errors
+## Errors {.show-code}
 
 This app divides by zero. The error shows in the app, as in Streamlit.
 
@@ -140,7 +150,7 @@ of your own: for trying something no slide has a button for.
 Your code is kept in the browser, so it is still there when you reload the
 deck. **Start again** puts back the example.
 
-## An app that never finishes
+## An app that never finishes {.show-code}
 
 Tick the box, then press **Edit code** and **▶ Run app**. After 10 seconds the
 status says **Not responding**. Press **Restart app** to start Python again,

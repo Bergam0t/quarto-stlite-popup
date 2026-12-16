@@ -42,9 +42,10 @@ jobs:
         with:
           version: "1.4.557"
 
-      # The example uses the sammi-brand house style, which isn't part of this
-      # extension: test a copy with plain revealjs, so this job only checks
-      # stlite-popup against old Quarto
+      # The example uses the sammi-brand house style and the show-code filter,
+      # which aren't part of this extension: test a copy with plain revealjs
+      # and without show-code, so this job only checks stlite-popup against
+      # old Quarto. The .show-code classes left on headings do nothing.
       - run: |
-          sed 's/^format: sammi-brand-revealjs$/format: revealjs/' example-revealjs.qmd > example-plain.qmd
+          sed -e 's/^format: sammi-brand-revealjs$/format: revealjs/' -e '/^  - show-code$/d' example-revealjs.qmd > example-plain.qmd
       - run: quarto render example-plain.qmd

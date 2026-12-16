@@ -241,8 +241,14 @@ ready and failed are `--sp-warmup-ready` and `--sp-warmup-failed`, which you can
 
 `quarto preview example-revealjs.qmd`
 
-The deck uses my house style, which isn't committed here. Install it first with
-`quarto add bergam0t/quarto-sammi-brand`.
+The deck uses my house style, and [show-code](https://github.com/bergam0t/quarto-show-code)
+for a **View code** button that shows the markdown behind each slide. Neither is
+committed here. Install them first with
+
+```bash
+quarto add bergam0t/quarto-sammi-brand
+quarto add bergam0t/quarto-show-code
+```
 
 ## Developing
 
