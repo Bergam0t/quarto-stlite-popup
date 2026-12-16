@@ -15,7 +15,7 @@ st.write("hidden")
 
 ## Shown code
 
-```{.python .stlite-try show-code="true" label="Run this app" title="My app"}
+```{.python .stlite-try show-code="true" open-code="true" label="Run this app" title="My app"}
 import streamlit as st
 st.write("shown")
 ```
@@ -56,7 +56,9 @@ def test_snippets_are_stored(deck, address):
     second = deck.page.evaluate("JSON.parse(document.getElementById('stlite-popup-snippet-2').textContent)")
     assert first["code"] == 'import streamlit as st\nst.write("hidden")'
     assert "title" not in first or first["title"] is None
+    assert "openCode" not in first
     assert second["title"] == "My app"
+    assert second["openCode"] is True
 
 
 def test_plain_code_has_no_button(deck, address):

@@ -176,6 +176,7 @@ the app imports them. Anything else must be pure Python or built for Pyodide.
 |---|---|---|
 | `.stlite-try` | | adds the button (needed for those below) |
 | `show-code="true"` | `"false"` | shows the code on the slide, above the button |
+| `open-code="true"` | as last time | opens the window with the code beside the app (`"false"`: with it hidden) |
 | `label="Run this"` | `"Try it"` | changes the button's text |
 | `title="My app"` | "Try it: " and the slide's heading | the window's title |
 

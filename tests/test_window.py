@@ -21,6 +21,20 @@ st.write("two")
 ## Three
 
 Text.
+
+## Four
+
+```{.python .stlite-try open-code="true"}
+import streamlit as st
+st.write("four")
+```
+
+## Five
+
+```{.python .stlite-try open-code="false"}
+import streamlit as st
+st.write("five")
+```
 """
 
 
@@ -80,6 +94,24 @@ def test_code_is_hidden_until_asked_for(deck, address):
     expect(deck.editor).to_contain_text('st.write("one")')
     expect(deck.button("Hide code")).to_have_attribute("aria-pressed", "true")
     deck.button("Hide code").click()
+    expect(deck.drawer).to_be_hidden()
+
+
+def test_open_code_option(deck, address):
+    deck.open(address)
+    deck.try_it(4)
+    expect(deck.drawer).to_be_visible()
+    expect(deck.editor).to_contain_text('st.write("four")')
+    expect(deck.editor).to_be_focused()
+    deck.close()
+    # Left out: the window keeps the code showing, as last time
+    deck.try_it(1)
+    expect(deck.drawer).to_be_visible()
+    deck.close()
+    deck.try_it(5)
+    expect(deck.drawer).to_be_hidden()
+    deck.close()
+    deck.try_it(1)
     expect(deck.drawer).to_be_hidden()
 
 

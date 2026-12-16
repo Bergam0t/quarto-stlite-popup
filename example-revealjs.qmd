@@ -102,6 +102,26 @@ with st.expander("Details"):
     st.write("Hidden until you open it")
 ```
 
+## Open with the code showing {.show-code}
+
+`open-code="true"` opens the window with the code beside the app, ready to
+change. `open-code="false"` opens it with the code hidden. Without either, the
+window shows the code or not as it did last time.
+
+````markdown
+```{.python .stlite-try open-code="true"}
+```
+````
+
+```{.python .stlite-try open-code="true"}
+import streamlit as st
+
+colour = st.radio("Colour", ["Red", "Green", "Blue"])
+st.write(f"You chose {colour}")
+```
+
+Try adding `"Purple"` to the list and pressing **▶ Run app**.
+
 ## Packages and your own modules {.show-code}
 
 This deck's header installs simpy and puts `helpers.py` beside the app:
