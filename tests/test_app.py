@@ -175,7 +175,7 @@ def test_preload_starts_the_first_app(deck, preloaded):
 def test_scratchpad_runs_its_app(deck, address):
     deck.open(address)
     deck.page.evaluate("window.localStorage.clear()")
-    deck.page.keyboard.press("t")
+    deck.page.keyboard.press("z")
     deck.shows("Hello, world!")
     deck.ready()
     deck.run("import streamlit as st\nst.write('from the scratchpad')\n")
@@ -186,7 +186,7 @@ def test_scratchpad_runs_its_app(deck, address):
     deck.try_it(2)
     deck.shows("the other app", timeout=20_000)
     deck.close()
-    deck.page.keyboard.press("t")
+    deck.page.keyboard.press("z")
     deck.shows("from the scratchpad", timeout=20_000)
 
 

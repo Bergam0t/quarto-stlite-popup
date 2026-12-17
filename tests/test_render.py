@@ -88,7 +88,7 @@ def config(deck, address):
 def test_defaults(deck, site):
     path, _ = site.render("defaults", BODY)
     found = config(deck, site.address(path))
-    assert found == {"stliteVersion": "1.12.2", "preload": False, "key": "t", "menu": True, "fontSize": 18, "appZoom": 1}
+    assert found == {"stliteVersion": "1.12.2", "preload": False, "key": "z", "menu": True, "fontSize": 18, "appZoom": 1}
 
 
 def test_options(deck, site):
@@ -122,7 +122,7 @@ app-zoom: 10
     path, output = site.render("bad-options", BODY, options=options)
     found = config(deck, site.address(path))
     assert found["stliteVersion"] == "1.12.2"
-    assert found["key"] == "t"
+    assert found["key"] == "z"
     assert found["fontSize"] == 18
     assert found["appZoom"] == 1
     assert "stlite-version looks wrong" in output

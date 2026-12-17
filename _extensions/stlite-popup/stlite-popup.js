@@ -23,7 +23,7 @@
     requirements: [],
     files: [],
     preload: false,
-    key: "t",
+    key: "z",
     menu: true,
     fontSize: 18,
     appZoom: 1
@@ -31,8 +31,8 @@
   const config = Object.assign({}, defaults, window.StlitePopupConfig || {});
 
   if (!/^[a-z0-9]$/i.test(config.key)) {
-    console.warn("stlite-popup: key must be a letter or digit, using 't'");
-    config.key = "t";
+    console.warn("stlite-popup: key must be a letter or digit, using 'z'");
+    config.key = "z";
   }
   const KEY_LABEL = config.key.toUpperCase();
 

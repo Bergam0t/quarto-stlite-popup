@@ -88,7 +88,7 @@ stlite may first be downloading its package.
 
 ### The scratchpad
 
-Press **T**, or choose **Streamlit scratchpad** in the Tools menu, to open an
+Press **Z**, or choose **Streamlit scratchpad** in the Tools menu, to open an
 app of your own: for trying something out that no slide has a button for. It
 opens with its code showing, starting from a small example. Your code is kept in
 the browser, so it is still there when you reload the deck. **Start again** puts
@@ -198,7 +198,7 @@ stlite-popup:
 | `requirements` | `[]` | packages to install when stlite starts |
 | `files` | `[]` | modules and data files for the app, put beside it |
 | `preload` | `false` | `idle` starts stlite in the background, with the first button's app, once the deck is ready |
-| `key` | `t` | letter or digit that opens the scratchpad |
+| `key` | `z` | letter or digit that opens the scratchpad |
 | `menu` | `true` | adds **Streamlit scratchpad** to the Tools menu |
 | `app-zoom` | `1` | the app's zoom, from 0.5 to 3, until you press − or + |
 | `font-size` | `18` | the code's size in pixels, until you press A− or A+ |
@@ -226,6 +226,30 @@ window has the class `is-scratchpad` while it shows the scratchpad.
 A warm-up button has the class `stlite-popup-warmup`, and a `data-state` of
 `none`, `starting`, `loading`, `ready`, `busy` or `failed`. Its colours when
 ready and failed are `--sp-warmup-ready` and `--sp-warmup-failed`, which you can set on `.reveal`.
+
+### Changing the key
+
+**Z** is the default. To use another letter or digit, set `key`:
+
+```yaml
+stlite-popup:
+  key: "u"
+```
+
+You might need to, because Reveal keeps one action for each key. If another
+extension uses the same key, only one of them works, and no warning is shown.
+Press **?** to check: if this extension is missing from the list, another one
+has taken its key.
+
+Keys already in use:
+
+| From | Keys |
+|---|---|
+| Reveal | N, P, H, J, K, L, O, B, V, `.`, F, S (speaker view), G (jump to slide), A (only with auto-slide), ?, Space, Esc |
+| Quarto | M (menu), E (PDF export), R (scroll view); with chalkboard also C, B, D, X, Y, Del |
+| Plugins | Q (pointer); a11y: A (menu, which can be moved), T (transcript), P (pointer, when on), + - 0 |
+| These extensions | fragment-toggle W, pyodide-popup Y, stlite-popup Z |
+| Free | I, U, and the digits 1 to 9 |
 
 ## Good to know
 

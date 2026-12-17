@@ -14,7 +14,7 @@
 --     requirements: [simpy]     # installed when stlite first starts
 --     files: [code/model.py]    # put beside the app, so `import model` works
 --     preload: false            # idle: start stlite once the deck is ready
---     key: "t"                  # opens the Streamlit scratchpad (letter or digit)
+--     key: "z"                  # opens the Streamlit scratchpad (letter or digit)
 --     menu: true                # add the scratchpad to the Tools menu
 --     font-size: 18             # the code editor's, in px
 --     app-zoom: 1               # scale the app, for example 1.25 on a projector
@@ -64,7 +64,7 @@ local options = {
   requirements = {},
   files = {},
   preload = false,
-  key = "t",
+  key = "z",
   menu = true,
   fontSize = 18,
   appZoom = 1
@@ -298,7 +298,7 @@ local function setup(meta)
 
   quarto.doc.add_html_dependency({
     name = "stlite-popup",
-    version = "0.1.0",
+    version = "0.2.0",
     scripts = {
       { path = "codemirror.js", afterBody = true },
       { path = "stlite-popup.js", afterBody = true }
