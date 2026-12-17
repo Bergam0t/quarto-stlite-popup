@@ -629,6 +629,16 @@ def _stlite_popup_rerun(fresh):
     if (editor && isOpen && editing) editor.focus();
   }
 
+  // Once the click or key that called it is over. Not if the focus has moved
+  // on by then: a busy page (the app loading) can hold the timer back until
+  // after the next click or key
+  function focusSoon(action) {
+    const from = document.activeElement;
+    setTimeout(() => {
+      if (document.activeElement === from) action();
+    }, 0);
+  }
+
   // ---- The window ---------------------------------------------------------
 
   function setFontSize(size) {
@@ -660,7 +670,7 @@ def _stlite_popup_rerun(fresh):
     ui.edit.textContent = editing ? "Hide code" : "Edit code";
     if (editing) ui.divider.setAttribute("aria-valuenow", String(Math.round(drawerShare())));
     updateNarrowHint();
-    if (editing) setTimeout(focusEditor, 0);
+    if (editing) focusSoon(focusEditor);
   }
 
   // The code's share of the width, in percent. Set on the window itself, so it
@@ -914,7 +924,7 @@ def _stlite_popup_rerun(fresh):
     }
 
     updateNarrowHint();
-    setTimeout(() => (editing ? focusEditor() : ui.panel.focus()), 0);
+    focusSoon(() => (editing ? focusEditor() : ui.panel.focus()));
   }
 
   function close() {

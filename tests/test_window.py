@@ -186,13 +186,43 @@ def test_divider_keys(deck, address):
     before = drawer_width(deck)
     expect(deck.divider).to_have_attribute("aria-valuenow", "40")
     deck.divider.focus()
+    expect(deck.divider).to_be_focused()
     deck.page.keyboard.press("Shift+ArrowLeft")
     expect(deck.divider).to_have_attribute("aria-valuenow", "30")
     assert drawer_width(deck) < before
+    expect(deck.divider).to_be_focused()
     deck.page.keyboard.press("Home")
     expect(deck.divider).to_have_attribute("aria-valuenow", "15")
     # The keys don't reach the slides
     assert slide_number(deck) == 1
+
+
+# The window focuses the editor, or itself, just after the click that opens it
+# or shows the code. While the app loads that can come late, after the focus
+# has moved on: it must then leave it where it is. Both steps run in one task
+# here, so the focus always moves first
+def test_late_focus_leaves_focus_moved_since(deck, address):
+    deck.open(address)
+    deck.try_it(1)
+    deck.page.evaluate(
+        """() => {
+          document.querySelector('.sp-edit').click();
+          document.querySelector('.sp-divider').focus();
+        }"""
+    )
+    deck.page.wait_for_timeout(100)
+    expect(deck.divider).to_be_focused()
+    deck.close()
+
+    # Opening it again, with the code still showing
+    deck.page.evaluate(
+        """() => {
+          document.querySelector('.reveal section.present .stlite-popup-try').click();
+          document.querySelector('.sp-button[title="Zoom the app out"]').focus();
+        }"""
+    )
+    deck.page.wait_for_timeout(100)
+    expect(deck.button("−")).to_be_focused()
 
 
 def test_zoom_is_remembered(deck, address):
